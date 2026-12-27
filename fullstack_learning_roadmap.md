@@ -166,6 +166,21 @@ It should be developed as a production-style application rather than a tutorial 
 - 20% reading documentation and studying concepts.
 - 10% notes, summaries, and interview preparation.
 
+### Case-study reading
+
+Added 2026-12-27. Engineering case studies are read when a phase reaches the same problem, never as a
+separate milestone. They count toward the 20% reading share, and each one is listed in its phase.
+
+After each case study, write three lines:
+
+1. What problem did they have?
+2. Which constraint made them choose this solution?
+3. Does TaskFlow have that constraint?
+
+Deliberately not scheduled: Netflix chaos engineering, Discord's ScyllaDB migration, WhatsApp's scaling,
+Zerodha's boring technology, 37signals' cloud exit. They solve problems of scale or cost that TaskFlow
+does not have.
+
 ### AI-assisted development
 
 Added 2026-10-17. Employers now ask for evidence of working effectively with AI coding tools (EPAM,
@@ -456,6 +471,9 @@ Concepts:
 - Unique constraints.
 - Pagination.
 
+Case study, added 2026-12-27: Shopify's modular monolith, read before designing this module. Compare its
+component boundaries with the package-by-feature layout here.
+
 ### Project module
 
 Features:
@@ -699,6 +717,14 @@ For each pattern:
 - Can explain cache consistency trade-offs.
 - Can demonstrate performance improvement with measurements.
 
+### Case studies
+
+Added 2026-12-27.
+
+- Start of the phase: Jeff Dean's latency numbers. Learn the orders of magnitude, not the exact values.
+- Before the idempotency-key exercise: reread the Stripe article from the foundation-hardening milestone.
+- End of the phase, after using `EXPLAIN ANALYZE` on TaskFlow: how Figma scaled PostgreSQL.
+
 ### Oracle for banking targets
 
 Added 2026-10-17. Only when applying to banks or finance companies, which dominate Java hiring in Hanoi.
@@ -868,6 +894,14 @@ liveness probes must differ.
 - Error tracking.
 - Slow-query logging.
 - Basic alerting.
+
+### Case studies
+
+Added 2026-12-27.
+
+- Google SRE book: only the chapters on monitoring and postmortems.
+- One public Cloudflare postmortem, then write one in the same format for a TaskFlow auth defect from
+  the progress board.
 
 ### Exit criteria
 
@@ -1356,6 +1390,10 @@ market check shows Docker, CI and auth depth are baseline at middle level, and e
    reuse detection with its grace window. Each item counts as done only when a test or a green CI run
    proves it. Order by size: Compose and CI first (a day or two each, and CI then guards everything
    after it), reuse detection last (about a week, it needs a design decision).
+   Before designing reuse detection, read Stripe's
+   [Designing robust and predictable APIs with idempotency](https://stripe.com/blog/idempotency),
+   sections "Planning for failure" and "Guaranteeing 'exactly once' semantics". A `/refresh` response
+   lost after rotation is the same problem the grace window has to solve. Added 2026-12-27.
 2. **Workspace vertical slice**, from 7 Jan — backend, tests and Angular screens together, per the
    Phase 4 workflow.
 
