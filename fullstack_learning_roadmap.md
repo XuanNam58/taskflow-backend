@@ -3,9 +3,9 @@
 **Owner:** Xuân Nam Đặng  
 **Target:** Middle Full-Stack Developer  
 **Primary stack:** Java, Spring Boot, PostgreSQL, Angular  
-**Roadmap version:** 1.4  
+**Roadmap version:** 1.5  
 **Created:** 2026-07-18  
-**Last reviewed:** 2026-11-25  
+**Last reviewed:** 2026-12-27  
 **Review cadence:** After each milestone or every 4 weeks
 
 ---
@@ -1366,6 +1366,7 @@ original dates slipped by about seven weeks.
 | 20 Oct – 1 Nov | `AuthStore` with the access token in memory, session restore on startup, `authInterceptor` attaching the header, `Login` navigating, minimal `Home`. Plan `2026-10-18-auth-store-frontend.md`, 5 tasks, 15 frontend tests. | done 10 – 25 Nov (15 tests, frontend PR #3) |
 | 26 Nov – 9 Dec | Automatic refresh on `AUTH_003` with a single in-flight refresh, mapping of the other `AUTH_00x` codes, frontend logout, `authGuard`. Spec `2026-11-26-auth-refresh-design.md`. | done 26 Nov – 27 Dec (42 tests, frontend PR #4) |
 | 28 Dec – 10 Jan | Register page calling `POST /api/auth/register`, with `USER_001` and `USER_002` shown on the right field. Required by the Phase 2 exit criteria; reuses the `Login` form and test patterns. | not started |
+| 11–17 Jan | Styling and layout: component SCSS for the `Login` and `Register` forms, a shared layout with a top bar and Logout, CSS variables for color and spacing, responsive screens, AXE and focus checks. Plain SCSS, no UI library. | not started |
 
 How these dates were set: the cookie slice — six tests plus a controller change — took 13 days from
 spec to merge (4 → 17 Oct), working part-time. The 20 Oct slice is about twice the code but has a
@@ -1382,6 +1383,12 @@ choice over the cut rule. It merged on 27 Dec, 18 days after its target. Registe
 28 Dec – 10 Jan. The browser check found a bug that 40 green unit tests missed: the expired access token was
 sent to `/refresh`, and the backend filter rejected it before reading the cookie.
 
+Order set 2026-12-27: Register → styling → foundation hardening → Workspace. The styling slice is new: SCSS and
+"Basic layout" were in the Phase 2 scope but had no slice. It comes after Register, when two forms show which
+styles to share, and before Workspace, so new screens start from a finished layout. Hardening waits because
+the Angular job is the immediate goal and TaskFlow has no real users yet, but it stays before Workspace so CI
+guards that code.
+
 Priority note: joining an Angular project at work is the immediate goal, which is why the backend
 backlog is gated rather than scheduled.
 
@@ -1390,7 +1397,7 @@ backlog is gated rather than scheduled.
 Changed 2026-10-17 (v1.3): a foundation-hardening milestone now comes before the Workspace slice. The
 market check shows Docker, CI and auth depth are baseline at middle level, and each item is small.
 
-1. **Foundation hardening**, target 17 Dec – 6 Jan — `docker-compose.yml`, a CI pipeline running the
+1. **Foundation hardening**, target 18 Jan – 7 Feb — `docker-compose.yml`, a CI pipeline running the
    backend tests, structured logging with a correlation ID, hashed refresh tokens, and refresh-token
    reuse detection with its grace window. Each item counts as done only when a test or a green CI run
    proves it. Order by size: Compose and CI first (a day or two each, and CI then guards everything
@@ -1399,7 +1406,7 @@ market check shows Docker, CI and auth depth are baseline at middle level, and e
    [Designing robust and predictable APIs with idempotency](https://stripe.com/blog/idempotency),
    sections "Planning for failure" and "Guaranteeing 'exactly once' semantics". A `/refresh` response
    lost after rotation is the same problem the grace window has to solve. Added 2026-12-27.
-2. **Workspace vertical slice**, from 7 Jan — backend, tests and Angular screens together, per the
+2. **Workspace vertical slice**, from 8 Feb — backend, tests and Angular screens together, per the
    Phase 4 workflow.
 
 ---
