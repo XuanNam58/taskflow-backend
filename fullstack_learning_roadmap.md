@@ -3,9 +3,9 @@
 **Owner:** Xuân Nam Đặng  
 **Target:** Middle Full-Stack Developer  
 **Primary stack:** Java, Spring Boot, PostgreSQL, Angular  
-**Roadmap version:** 1.4  
+**Roadmap version:** 1.5  
 **Created:** 2026-07-18  
-**Last reviewed:** 2026-11-25  
+**Last reviewed:** 2026-12-27  
 **Review cadence:** After each milestone or every 4 weeks
 
 ---
@@ -165,6 +165,21 @@ It should be developed as a production-style application rather than a tutorial 
 - 70% building and debugging.
 - 20% reading documentation and studying concepts.
 - 10% notes, summaries, and interview preparation.
+
+### Case-study reading
+
+Added 2026-12-27. Engineering case studies are read when a phase reaches the same problem, never as a
+separate milestone. They count toward the 20% reading share, and each one is listed in its phase.
+
+After each case study, write three lines:
+
+1. What problem did they have?
+2. Which constraint made them choose this solution?
+3. Does TaskFlow have that constraint?
+
+Deliberately not scheduled: Netflix chaos engineering, Discord's ScyllaDB migration, WhatsApp's scaling,
+Zerodha's boring technology, 37signals' cloud exit. They solve problems of scale or cost that TaskFlow
+does not have.
 
 ### AI-assisted development
 
@@ -456,6 +471,9 @@ Concepts:
 - Unique constraints.
 - Pagination.
 
+Case study, added 2026-12-27: Shopify's modular monolith, read before designing this module. Compare its
+component boundaries with the package-by-feature layout here.
+
 ### Project module
 
 Features:
@@ -699,6 +717,14 @@ For each pattern:
 - Can explain cache consistency trade-offs.
 - Can demonstrate performance improvement with measurements.
 
+### Case studies
+
+Added 2026-12-27.
+
+- Start of the phase: Jeff Dean's latency numbers. Learn the orders of magnitude, not the exact values.
+- Before the idempotency-key exercise: reread the Stripe article from the foundation-hardening milestone.
+- End of the phase, after using `EXPLAIN ANALYZE` on TaskFlow: how Figma scaled PostgreSQL.
+
 ### Oracle for banking targets
 
 Added 2026-10-17. Only when applying to banks or finance companies, which dominate Java hiring in Hanoi.
@@ -868,6 +894,14 @@ liveness probes must differ.
 - Error tracking.
 - Slow-query logging.
 - Basic alerting.
+
+### Case studies
+
+Added 2026-12-27.
+
+- Google SRE book: only the chapters on monitoring and postmortems.
+- One public Cloudflare postmortem, then write one in the same format for a TaskFlow auth defect from
+  the progress board.
 
 ### Exit criteria
 
@@ -1330,8 +1364,9 @@ original dates slipped by about seven weeks.
 | 17–23 Aug | `taskflow-frontend` scaffold, login page calling the real API. | done 29 Sep – 3 Oct (6 tests, frontend PR #1, #2) |
 | 4–17 Oct | Refresh token moved to an httpOnly cookie, backend side. Spec `2026-10-04-auth-store-design.md`. | done (PR #9, #10) |
 | 20 Oct – 1 Nov | `AuthStore` with the access token in memory, session restore on startup, `authInterceptor` attaching the header, `Login` navigating, minimal `Home`. Plan `2026-10-18-auth-store-frontend.md`, 5 tasks, 15 frontend tests. | done 10 – 25 Nov (15 tests, frontend PR #3) |
-| 26 Nov – 9 Dec | Automatic refresh on `AUTH_003` with a single in-flight refresh, mapping of the other `AUTH_00x` codes, frontend logout, `authGuard`. Needs its own spec first. | not started |
-| 10–16 Dec | Register page calling `POST /api/auth/register`, with `USER_001` and `USER_002` shown on the right field. Required by the Phase 2 exit criteria; reuses the `Login` form and test patterns. | not started |
+| 26 Nov – 9 Dec | Automatic refresh on `AUTH_003` with a single in-flight refresh, mapping of the other `AUTH_00x` codes, frontend logout, `authGuard`. Spec `2026-11-26-auth-refresh-design.md`. | done 26 Nov – 27 Dec (42 tests, frontend PR #4) |
+| 28 Dec – 10 Jan | Register page calling `POST /api/auth/register`, with `USER_001` and `USER_002` shown on the right field. Required by the Phase 2 exit criteria; reuses the `Login` form and test patterns. | not started |
+| 11–17 Jan | Styling and layout: component SCSS for the `Login` and `Register` forms, a shared layout with a top bar and Logout, CSS variables for color and spacing, responsive screens, AXE and focus checks. Plain SCSS, no UI library. | not started |
 
 How these dates were set: the cookie slice — six tests plus a controller change — took 13 days from
 spec to merge (4 → 17 Oct), working part-time. The 20 Oct slice is about twice the code but has a
@@ -1343,6 +1378,17 @@ about 3.5 weeks late — no work from 19 Oct to 10 Nov, then 16 days to finish o
 date shifted by the same amount instead of cutting scope. This is the last move: if the refresh slice
 is not merged by 16 Dec, cut it to `authGuard` plus logout and defer the single in-flight refresh.
 
+Not cut, 2026-12-27: the refresh slice passed the 16 Dec limit and the refresh was built anyway, a deliberate
+choice over the cut rule. It merged on 27 Dec, 18 days after its target. Register moves from 10–16 Dec to
+28 Dec – 10 Jan. The browser check found a bug that 40 green unit tests missed: the expired access token was
+sent to `/refresh`, and the backend filter rejected it before reading the cookie.
+
+Order set 2026-12-27: Register → styling → foundation hardening → Workspace. The styling slice is new: SCSS and
+"Basic layout" were in the Phase 2 scope but had no slice. It comes after Register, when two forms show which
+styles to share, and before Workspace, so new screens start from a finished layout. Hardening waits because
+the Angular job is the immediate goal and TaskFlow has no real users yet, but it stays before Workspace so CI
+guards that code.
+
 Priority note: joining an Angular project at work is the immediate goal, which is why the backend
 backlog is gated rather than scheduled.
 
@@ -1351,12 +1397,16 @@ backlog is gated rather than scheduled.
 Changed 2026-10-17 (v1.3): a foundation-hardening milestone now comes before the Workspace slice. The
 market check shows Docker, CI and auth depth are baseline at middle level, and each item is small.
 
-1. **Foundation hardening**, target 17 Dec – 6 Jan — `docker-compose.yml`, a CI pipeline running the
+1. **Foundation hardening**, target 18 Jan – 7 Feb — `docker-compose.yml`, a CI pipeline running the
    backend tests, structured logging with a correlation ID, hashed refresh tokens, and refresh-token
    reuse detection with its grace window. Each item counts as done only when a test or a green CI run
    proves it. Order by size: Compose and CI first (a day or two each, and CI then guards everything
    after it), reuse detection last (about a week, it needs a design decision).
-2. **Workspace vertical slice**, from 7 Jan — backend, tests and Angular screens together, per the
+   Before designing reuse detection, read Stripe's
+   [Designing robust and predictable APIs with idempotency](https://stripe.com/blog/idempotency),
+   sections "Planning for failure" and "Guaranteeing 'exactly once' semantics". A `/refresh` response
+   lost after rotation is the same problem the grace window has to solve. Added 2026-12-27.
+2. **Workspace vertical slice**, from 8 Feb — backend, tests and Angular screens together, per the
    Phase 4 workflow.
 
 ---
