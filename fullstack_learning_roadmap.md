@@ -1364,8 +1364,8 @@ original dates slipped by about seven weeks.
 | 17–23 Aug | `taskflow-frontend` scaffold, login page calling the real API. | done 29 Sep – 3 Oct (6 tests, frontend PR #1, #2) |
 | 4–17 Oct | Refresh token moved to an httpOnly cookie, backend side. Spec `2026-10-04-auth-store-design.md`. | done (PR #9, #10) |
 | 20 Oct – 1 Nov | `AuthStore` with the access token in memory, session restore on startup, `authInterceptor` attaching the header, `Login` navigating, minimal `Home`. Plan `2026-10-18-auth-store-frontend.md`, 5 tasks, 15 frontend tests. | done 10 – 25 Nov (15 tests, frontend PR #3) |
-| 26 Nov – 9 Dec | Automatic refresh on `AUTH_003` with a single in-flight refresh, mapping of the other `AUTH_00x` codes, frontend logout, `authGuard`. Needs its own spec first. | not started |
-| 10–16 Dec | Register page calling `POST /api/auth/register`, with `USER_001` and `USER_002` shown on the right field. Required by the Phase 2 exit criteria; reuses the `Login` form and test patterns. | not started |
+| 26 Nov – 9 Dec | Automatic refresh on `AUTH_003` with a single in-flight refresh, mapping of the other `AUTH_00x` codes, frontend logout, `authGuard`. Spec `2026-11-26-auth-refresh-design.md`. | done 26 Nov – 27 Dec (42 tests, frontend PR #4) |
+| 28 Dec – 10 Jan | Register page calling `POST /api/auth/register`, with `USER_001` and `USER_002` shown on the right field. Required by the Phase 2 exit criteria; reuses the `Login` form and test patterns. | not started |
 
 How these dates were set: the cookie slice — six tests plus a controller change — took 13 days from
 spec to merge (4 → 17 Oct), working part-time. The 20 Oct slice is about twice the code but has a
@@ -1376,6 +1376,11 @@ Moved 2026-11-25, against that rule: the `AuthStore` slice planned for 20 Oct �
 about 3.5 weeks late — no work from 19 Oct to 10 Nov, then 16 days to finish once started. Every later
 date shifted by the same amount instead of cutting scope. This is the last move: if the refresh slice
 is not merged by 16 Dec, cut it to `authGuard` plus logout and defer the single in-flight refresh.
+
+Not cut, 2026-12-27: the refresh slice passed the 16 Dec limit and the refresh was built anyway, a deliberate
+choice over the cut rule. It merged on 27 Dec, 18 days after its target. Register moves from 10–16 Dec to
+28 Dec – 10 Jan. The browser check found a bug that 40 green unit tests missed: the expired access token was
+sent to `/refresh`, and the backend filter rejected it before reading the cookie.
 
 Priority note: joining an Angular project at work is the immediate goal, which is why the backend
 backlog is gated rather than scheduled.
