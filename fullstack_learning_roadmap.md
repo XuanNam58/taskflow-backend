@@ -1329,6 +1329,12 @@ which falls through to the catch-all handler and returns `500 COMMON_001` instea
 2026-10-14 while `/refresh` still required a body; `/login` and `/register` still have it. Add a handler
 in `GlobalExceptionHandler` with a test that sends `{`.
 
+**Known defect, small.** `/register` accepts passwords up to 100 characters, but bcrypt takes at most 72
+bytes: `BCryptPasswordEncoder` 6.5.0 throws `IllegalArgumentException`, which falls through to the
+catch-all handler as `500 COMMON_001`. Found 2026-12-28. It should return `400 COMMON_002`. Count UTF-8
+bytes, not characters: 25 × `ế` is already 75 bytes, so `@Size(max = 72)` alone is not enough. The
+frontend blocks these passwords since PR #5, so only direct API callers are affected.
+
 **Accepted limitation (PR #9).** When `/logout` or `/refresh` fails, the error response does not clear
 the cookie, so a dead cookie stays until `Max-Age`. The next startup gets `401` and starts logged out.
 
@@ -1365,7 +1371,7 @@ original dates slipped by about seven weeks.
 | 4–17 Oct | Refresh token moved to an httpOnly cookie, backend side. Spec `2026-10-04-auth-store-design.md`. | done (PR #9, #10) |
 | 20 Oct – 1 Nov | `AuthStore` with the access token in memory, session restore on startup, `authInterceptor` attaching the header, `Login` navigating, minimal `Home`. Plan `2026-10-18-auth-store-frontend.md`, 5 tasks, 15 frontend tests. | done 10 – 25 Nov (15 tests, frontend PR #3) |
 | 26 Nov – 9 Dec | Automatic refresh on `AUTH_003` with a single in-flight refresh, mapping of the other `AUTH_00x` codes, frontend logout, `authGuard`. Spec `2026-11-26-auth-refresh-design.md`. | done 26 Nov – 27 Dec (42 tests, frontend PR #4) |
-| 28 Dec – 10 Jan | Register page calling `POST /api/auth/register`, with `USER_001` and `USER_002` shown on the right field. Required by the Phase 2 exit criteria; reuses the `Login` form and test patterns. | not started |
+| 28 Dec – 10 Jan | Register page calling `POST /api/auth/register`, with `USER_001` and `USER_002` shown on the right field. Required by the Phase 2 exit criteria; reuses the `Login` form and test patterns. Spec `2026-12-28-auth-register-design.md`. | done 28 Dec – 1 Jan (58 tests, frontend PR #5) |
 | 11–17 Jan | Styling and layout: component SCSS for the `Login` and `Register` forms, a shared layout with a top bar and Logout, CSS variables for color and spacing, responsive screens, AXE and focus checks. Plain SCSS, no UI library. | not started |
 
 How these dates were set: the cookie slice — six tests plus a controller change — took 13 days from
