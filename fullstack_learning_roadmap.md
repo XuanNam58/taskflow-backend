@@ -295,7 +295,7 @@ Important cases:
 - Route guards.
 - Signals for local application state.
 - RxJS for asynchronous streams where it adds value.
-- SCSS or a consistent styling solution.
+- Tailwind CSS with design tokens.
 - Angular testing tools.
 - Playwright later for end-to-end tests.
 
@@ -1361,7 +1361,7 @@ original dates slipped by about seven weeks.
 | 20 Oct – 1 Nov | `AuthStore` with the access token in memory, session restore on startup, `authInterceptor` attaching the header, `Login` navigating, minimal `Home`. Plan `2026-10-18-auth-store-frontend.md`, 5 tasks, 15 frontend tests. | done 10 – 25 Nov (15 tests, frontend PR #3) |
 | 26 Nov – 9 Dec | Automatic refresh on `AUTH_003` with a single in-flight refresh, mapping of the other `AUTH_00x` codes, frontend logout, `authGuard`. Spec `2026-11-26-auth-refresh-design.md`. | done 26 Nov – 27 Dec (42 tests, frontend PR #4) |
 | 28 Dec – 10 Jan | Register page calling `POST /api/auth/register`, with `USER_001` and `USER_002` shown on the right field. Required by the Phase 2 exit criteria; reuses the `Login` form and test patterns. Spec `2026-12-28-auth-register-design.md`. | done 28 Dec – 1 Jan (58 tests, frontend PR #5) |
-| 11–17 Jan | Styling and layout: component SCSS for the `Login` and `Register` forms, a shared layout with a top bar and Logout, CSS variables for color and spacing, responsive screens, AXE and focus checks. Plain SCSS, no UI library. | not started |
+| 11–17 Jan | Styling and layout: Tailwind CSS 4 with color tokens, a two-column layout for `Login` and `Register`, an app layout with a top bar and Logout, responsive screens, AXE and focus checks. Spec `2027-01-02-styling-layout-design.md`. | not started |
 
 How these dates were set: the cookie slice — six tests plus a controller change — took 13 days from
 spec to merge (4 → 17 Oct), working part-time. The 20 Oct slice is about twice the code but has a
@@ -1383,6 +1383,9 @@ Order set 2026-12-27: Register → styling → foundation hardening → Workspac
 styles to share, and before Workspace, so new screens start from a finished layout. Hardening waits because
 the Angular job is the immediate goal and TaskFlow has no real users yet, but it stays before Workspace so CI
 guards that code.
+
+Changed 2027-01-02: the styling slice uses Tailwind CSS 4 instead of plain SCSS, to practise the way product teams
+work. Dialogs, menus and similar behavior will come from Angular CDK and Angular Aria when a page needs them.
 
 Priority note: joining an Angular project at work is the immediate goal, which is why the backend
 backlog is gated rather than scheduled.
