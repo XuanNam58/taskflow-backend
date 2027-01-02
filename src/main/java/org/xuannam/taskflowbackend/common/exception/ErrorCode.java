@@ -12,6 +12,7 @@ public enum ErrorCode {
     VALIDATION_ERROR("COMMON_002", "Validation failed", HttpStatus.BAD_REQUEST),
     METHOD_NOT_ALLOWED("COMMON_003", "Method not allowed", HttpStatus.METHOD_NOT_ALLOWED),
     RESOURCE_NOT_FOUND("COMMON_004", "Resource not found", HttpStatus.NOT_FOUND),
+    UNSUPPORTED_MEDIA_TYPE("COMMON_005", "Unsupported media type", HttpStatus.UNSUPPORTED_MEDIA_TYPE),
 
     // ===== Authentication =====
     INVALID_CREDENTIALS("AUTH_001", "Invalid email or password", HttpStatus.UNAUTHORIZED),
