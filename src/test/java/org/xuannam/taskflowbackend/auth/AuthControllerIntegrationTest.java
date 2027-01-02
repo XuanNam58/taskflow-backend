@@ -182,6 +182,16 @@ public class AuthControllerIntegrationTest extends AbstractIntegrationTest {
                     .andExpect(jsonPath("$.code").value("COMMON_002"))
                     .andExpect(jsonPath("$.message").value("Malformed or missing request body"));
         }
+
+        @Test
+        @DisplayName("should reject with unsupported media type")
+        void shouldRejectUnsupportedMediaType() throws Exception {
+            mockMvc.perform(post("/api/auth/register")
+                            .contentType(MediaType.TEXT_PLAIN)
+                            .content("{}"))
+                    .andExpect(status().isUnsupportedMediaType())
+                    .andExpect(jsonPath("$.code").value("COMMON_005"));
+        }
     }
 
     @Nested
