@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
@@ -137,6 +138,7 @@ public class AuthControllerIntegrationTest extends AbstractIntegrationTest {
         
         @ParameterizedTest
         @MethodSource("passwordsOver72Bytes")
+        @DisplayName("should reject password over 72 bytes")
         void shouldRejectPasswordOver72Bytes(String password) throws Exception {
             RegisterRequest request = new RegisterRequest(
                     "nam@gmail.com",
@@ -167,6 +169,18 @@ public class AuthControllerIntegrationTest extends AbstractIntegrationTest {
                             .contentType(MediaType.APPLICATION_JSON)
                             .content(objectMapper.writeValueAsString(request)))
                     .andExpect(status().isCreated());
+        }
+
+        @ParameterizedTest
+        @DisplayName("should reject with invalid JSON body")
+        @ValueSource(strings = {"", "{"})
+        void shouldRejectWithInvalidJSONBody(String body) throws Exception {
+            mockMvc.perform(post("/api/auth/register")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(body))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.code").value("COMMON_002"))
+                    .andExpect(jsonPath("$.message").value("Malformed or missing request body"));
         }
     }
 
