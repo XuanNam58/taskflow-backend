@@ -1329,12 +1329,6 @@ which falls through to the catch-all handler and returns `500 COMMON_001` instea
 2026-10-14 while `/refresh` still required a body; `/login` and `/register` still have it. Add a handler
 in `GlobalExceptionHandler` with a test that sends `{`.
 
-**Known defect, small.** `/register` accepts passwords up to 100 characters, but bcrypt takes at most 72
-bytes: `BCryptPasswordEncoder` 6.5.0 throws `IllegalArgumentException`, which falls through to the
-catch-all handler as `500 COMMON_001`. Found 2026-12-28. It should return `400 COMMON_002`. Count UTF-8
-bytes, not characters: 25 × `ế` is already 75 bytes, so `@Size(max = 72)` alone is not enough. The
-frontend blocks these passwords since PR #5, so only direct API callers are affected.
-
 **Accepted limitation (PR #9).** When `/logout` or `/refresh` fails, the error response does not clear
 the cookie, so a dead cookie stays until `Max-Age`. The next startup gets `401` and starts logged out.
 

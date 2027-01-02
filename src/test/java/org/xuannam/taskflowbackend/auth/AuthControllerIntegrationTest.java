@@ -1,10 +1,13 @@
 package org.xuannam.taskflowbackend.auth;
 
 import jakarta.servlet.http.Cookie;
+import org.hamcrest.CoreMatchers;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
@@ -24,6 +27,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 import org.xuannam.taskflowbackend.auth.entity.RefreshTokenEntity;
+
+import java.util.stream.Stream;
 
 public class AuthControllerIntegrationTest extends AbstractIntegrationTest {
 
@@ -76,6 +81,9 @@ public class AuthControllerIntegrationTest extends AbstractIntegrationTest {
     @Nested
     @DisplayName("POST /api/auth/register")
     class Register {
+        static Stream<String> passwordsOver72Bytes() {
+            return Stream.of("a".repeat(73), "ế".repeat((25)));
+        }
 
         @Test
         @DisplayName("should register a new user")
@@ -125,6 +133,40 @@ public class AuthControllerIntegrationTest extends AbstractIntegrationTest {
                     .andExpect(status().isConflict())
                     .andExpect(jsonPath("$.code")
                             .value("USER_001"));
+        }
+        
+        @ParameterizedTest
+        @MethodSource("passwordsOver72Bytes")
+        void shouldRejectPasswordOver72Bytes(String password) throws Exception {
+            RegisterRequest request = new RegisterRequest(
+                    "nam@gmail.com",
+                    "namdang",
+                    password
+            );
+
+            mockMvc.perform(post("/api/auth/register")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(objectMapper.writeValueAsString(request)))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.code")
+                            .value("COMMON_002"))
+                    .andExpect(jsonPath("$.message")
+                            .value(CoreMatchers.containsString("password")));
+        }
+
+        @Test
+        @DisplayName("should register successfully with password max 72 bytes")
+        void shouldRegisterSuccessfullyWithPasswordMax72Bytes() throws Exception {
+            RegisterRequest request = new RegisterRequest(
+                    "nam@gmail.com",
+                    "namdang",
+                    "a".repeat(72)
+            );
+
+            mockMvc.perform(post("/api/auth/register")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(objectMapper.writeValueAsString(request)))
+                    .andExpect(status().isCreated());
         }
     }
 
