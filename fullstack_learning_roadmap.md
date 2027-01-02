@@ -1324,11 +1324,6 @@ Four of the six defects found on 2026-08-01 are closed, each with a test that fa
   grace window must ship in the same change as reuse detection, or a double F5 revokes every session.
 - `docker-compose.yml` — required by the Phase 1 exit criteria.
 
-**Known defect, small.** A missing or malformed JSON body throws `HttpMessageNotReadableException`,
-which falls through to the catch-all handler and returns `500 COMMON_001` instead of `400`. Found
-2026-10-14 while `/refresh` still required a body; `/login` and `/register` still have it. Add a handler
-in `GlobalExceptionHandler` with a test that sends `{`.
-
 **Accepted limitation (PR #9).** When `/logout` or `/refresh` fails, the error response does not clear
 the cookie, so a dead cookie stays until `Max-Age`. The next startup gets `401` and starts logged out.
 
